@@ -1,0 +1,1 @@
+# RVM (Ruby version manager)

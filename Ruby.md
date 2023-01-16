@@ -10,9 +10,12 @@
 - GoRuby (написан на Go)
 - Opal
 
-## Детали
-- В Ruby все является классами<br/>
+## Вызовы методов
+В Ruby все является классами<br/><br/>
   1 == 1 => true<br/>
   1.object_id == 1.object_id => false<br/>
   2.+(3) => 5<br/>
   puts('Hello!') то же что и Kernel.puts('Hello!)<br/>
+Kernel - глобальный объект<br/>
+  Символ - строка  неизменяемым object_id<br/>
+  Методы с '?' - методы-предикаты, возвращают true/false<br/>

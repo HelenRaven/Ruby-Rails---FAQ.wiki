@@ -9,3 +9,10 @@
 - Topaz
 - GoRuby (написан на Go)
 - Opal
+
+## Детали
+- В Ruby все является классами<br/>
+  1 == 1 => true<br/>
+  1.object_id == 1.object_id => false<br/>
+  2.+(3) => 5<br/>
+  puts('Hello!') то же что и Kernel.puts('Hello!)<br/>

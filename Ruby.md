@@ -22,14 +22,14 @@ Kernel - глобальный объект<br/>
 
 ## Геттеры/сеттеры
 - **attr_reader**<br/>
-создает переменную и метод<br/>
+создает переменную и метод-геттер<br/>
 ```
 def variable
   @variable
 end
 ```
 - **attr_writer**<br/>
-создает переменную и метод<br/>
+создает переменную и метод-сеттер<br/>
 ```
 def variable=(value)
   @variable = value

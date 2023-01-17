@@ -19,3 +19,21 @@
 Kernel - глобальный объект<br/>
   Символ - строка  неизменяемым object_id<br/>
   Методы с '?' - методы-предикаты, возвращают true/false<br/>
+
+## Геттеры/сеттеры
+- **attr_reader**<br/>
+создает переменную и метод<br/>
+```
+def variable
+  @variable
+end
+```
+- **attr_writer**<br/>
+создает переменную и метод<br/>
+```
+def variable=(value)
+  @variable = value
+end
+```
+- **attr_accessor**<br/>
+создает переменную + геттер + сеттер <br/>

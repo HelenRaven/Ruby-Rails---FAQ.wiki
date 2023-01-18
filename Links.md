@@ -1,1 +1,2 @@
 * [Мини-книга по OOP в Ruby (англ)](https://launchschool.com/books/oo_ruby/read/the_object_model#whyobjectorientedprogramming)
+* [Ruby on Rails с нуля](http://rubydev.ru)

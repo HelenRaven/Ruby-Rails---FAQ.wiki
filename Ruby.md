@@ -1,3 +1,6 @@
+
+![ruby-learning](https://user-images.githubusercontent.com/73233148/213961083-0f2cbb1c-584e-402a-ba9b-18d4ce4b9dfd.png)
+
 ## Интерпретаторы
 - MRI (Matz`s Ruby intetrpreter)
 <br/>написан на С
@@ -79,18 +82,18 @@ end
 * extend - подключает модуль в класс, методы модуля становятся методами класса
 
 ```ruby
-Module Debugger
+module Debugger
   def self.included(base)
     base.extend ClassMethods
     # include вызывается через send, т.к. является приватным методом
     base.send :include, InstanceMethods
   end
-  Module ClassMethods
+  module ClassMethods
     def debug(log)
       puts "!!!DEBUG #{log} !!!"
     end
   end
-  Module InstanceMethods
+  module InstanceMethods
     def debug(log)
       self.class.debug(log)
     end
@@ -100,7 +103,24 @@ Module Debugger
   end
 end
 
-Class MyClass
+class MyClass
   include Debugger
 end
 ```
+
+## Объектная модель Ruby
+* Всё является объектом
+* Object - базовый класс для все остальных классов
+* Class - тоже класс
+* Объявление класса - создание объекта типа Class
+* Некоторый класс - инстанс Class, не наследник
+* Объект - это класс, Класс - это объект
+
+```ruby
+class MyClass
+end
+# равнозначно
+MyClass = Class.new do
+end
+```
+![1taqB](https://user-images.githubusercontent.com/73233148/213961061-497dfc03-b097-4b85-8259-3fe9ae24aa43.png)

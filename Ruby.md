@@ -68,3 +68,39 @@ end
 Но в Ruby и private и protected методы наследуются и могут быть переопределены в подклассах<br/>
 Единственный нюанс - если метод в базовом классе объявлен как private, то его нельзя вызывать через self<br/>
 Поэтому общее соглашение такое: private методы для наследования, protected методы не рекомендуется использовать в подклассах
+
+## Модули
+* пространство имен (неймспейсы)
+* логика без классов (Math, Kernel ...)
+* Vbrcbys: разделение кода между классами
+
+## Include, Extend, Prepend
+* include - подключает модуль в класс, методы модуля становятся методами инстанса
+* extend - подключает модуль в класс, методы модуля становятся методами класса
+
+```ruby
+Module Debugger
+  def self.included(base)
+    base.extend ClassMethods
+    # include вызывается через send, т.к. является приватным методом
+    base.send :include, InstanceMethods
+  end
+  Module ClassMethods
+    def debug(log)
+      puts "!!!DEBUG #{log} !!!"
+    end
+  end
+  Module InstanceMethods
+    def debug(log)
+      self.class.debug(log)
+    end
+    def print_class
+      puts self.class
+    end
+  end
+end
+
+Class MyClass
+  include Debugger
+end
+```

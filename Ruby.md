@@ -214,5 +214,24 @@ rescue RuntimeError
 ensure # выполняется в любом случае - была ошибка или нет. Даже если произойдет ошибка, которую не отловили, этот блок выполнится и потом программа прервется
   puts "Attempts = #{attempt}"
 end
-  
 ```
+* Пример использования в классе
+```ruby
+class Car
+  attr_accessor :number
+
+  def initialize(number)
+    @number = number
+    validate!
+  end
+  
+  private 
+
+  def validate!
+    raise 'Number cant be nil' unless number'
+  end
+end
+
+с = Car.new
+```
+В этом случае объект не создастся

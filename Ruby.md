@@ -75,7 +75,7 @@ end
 ## Модули
 * пространство имен (неймспейсы)
 * логика без классов (Math, Kernel ...)
-* Vbrcbys: разделение кода между классами
+* Миксины: разделение кода между классами
 
 ## Include, Extend, Prepend
 * include - подключает модуль в класс, методы модуля становятся методами инстанса
@@ -124,3 +124,95 @@ MyClass = Class.new do
 end
 ```
 ![1taqB](https://user-images.githubusercontent.com/73233148/213961061-497dfc03-b097-4b85-8259-3fe9ae24aa43.png)
+
+## Исключения
+* Ошибка (и выброс исключения) прерывает выполнение кода
+```ruby
+begin
+  puts 'before exception'
+  1 / 0 
+  puts 'inside exception'
+# поймать все исключения
+rescue Exception => e
+  puts e.message
+  puts e.backtrace
+end
+puts 'after exception'
+```
+Здесь будет выведено
+```
+before exception
+Exception: text
+backtrace
+after exception
+```
+Если не задавать блок rescue, код программы после ошибки не будет выполняться
+* Обработать разные ошибки по-разному
+```ruby
+begin
+  puts 'before exception'
+  1 / 0 
+  puts 'inside exception'
+rescue StandardError => e
+  puts e.message
+rescue NoMemoryError
+  puts "No memory!!!"
+end
+puts 'after exception'
+```
+* **Raise** - выбрасываем исключение самостоятельно
+```ruby
+def method_with_error
+  # ...
+  raise "Some error" # тип ошибки - RuntimeError
+  # ...
+end
+
+begin 
+  method_with_error
+rescue RuntimeError => e
+  puts e.message
+end
+puts 'after exception'
+```
+```ruby
+def method_with_error(*args)
+  # ...
+  raise ArgumentError, "Some error"
+end
+
+begin 
+  method_with_error
+rescue ArgumentError => e
+  puts e.message
+end
+puts 'after exception'
+```
+* Поймать ошибку в методе
+```ruby
+def sqrt(value)
+  sqrt = Math.sqrt(value)
+  puts sqrt
+rescue StandardError
+  puts 'Wrong value'
+end
+```
+* Повтор выполнения
+```ruby
+def connection_to_somewhere
+  # ...
+  raise "Connection error" unless connection.success?
+end
+
+attempt = 0
+begin 
+  connection_to_somewhere
+rescue RuntimeError
+  attempt += 1
+  puts "Check your internet connection"
+  retry if attempt < 3 # retry передаст управление обратно в begin
+ensure # выполняется в любом случае - была ошибка или нет. Даже если произойдет ошибка, которую не отловили, этот блок выполнится и потом программа прервется
+  puts "Attempts = #{attempt}"
+end
+  
+```

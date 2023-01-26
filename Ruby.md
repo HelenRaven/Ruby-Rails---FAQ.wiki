@@ -235,3 +235,111 @@ end
 с = Car.new
 ```
 В этом случае объект не создастся
+
+## Блоки, Proc и lambda
+
+* Блоки - анонимные методы 
+* блоки не являются объектами сами по себе
+
+здесь блок передается в метод
+```ruby
+5.times { |i| puts i }
+# |i| - аргументы блока
+```
+* Proc
+```ruby
+a = Proc.new { |x| x = x*10; puts x }
+```
+```ruby
+b = proc { |x| x = x*10; puts x }
+```
+```ruby
+c = lambda { |x| x = x*10; puts x } # ->(x) { puts x } так тоже можно задать лямбду
+```
+Все три примера выше создадут объект типа Proc<br/>
+
+* Выполнить блок:
+```ruby
+c.call(100)
+```
+
+* Отличие proc от lambda: в lambda проверяется количество переданных объектов и количество принимаемых объектов. В случае несовпадения будет ошибка. proc просто игнорирует лишние аргументы.
+```ruby
+a.call(1, 2, 3, 4) # => 10
+b.call(1, 2, 3, 4) # => 10
+c.call(1, 2, 3, 4) # => ArgumentError: wrong number of arguments
+```
+
+* **Замыкания**- функции, которые сохраняют состояния окружения, т.е. сохраняют состояния локальных переменных в той области видимости, где они были объявлены 
+* Блоки (как объекты) являются замыканиями
+
+```ruby
+x = "Hello"
+p = proc { puts x }
+p.call # => "Hello"
+
+def m(block)
+  x = "Goodbye"
+  puts "x from method = #{x}"
+  block.call
+end
+
+m(p) # => "x from method = "Goodbye"; "Hello"
+```
+
+* Функции с блоком
+
+```ruby
+def foo
+  puts "before block"
+  yield # => вызов блока
+  puts "after block"
+end
+
+foo # => LocalJumpError: no block given(yield)
+foo { puts "inside block" } # => before block; inside block; after block
+foo({ puts "inside block" }) # => SyntaxError, вызов в скобках невозможен, т.к. yield вызывает блок не как именованный объект, нельзя к этому объекту обратиться
+```
+
+```ruby
+def caps(str)
+  str.capitalize!
+  yield(str) # => здесь необязательно задавать параметр при вызове блока
+end
+
+caps('abc') { |str| puts str[0] } # => "A"
+```
+
+* Передача блока как именованного аргумента
+
+```ruby
+def caps(str, block)
+  str.capitalize!
+  block.call(str)
+end
+
+b = lambda { |x| puts x[0] } # блок задается до вызова метода
+caps('abc', b) # => "A"
+```
+
+```ruby
+def caps(str, &block) # & указывает, что должен быть передан блок
+  str.capitalize!
+  block.call(str) # можно сделать yield(str)
+end
+
+caps('abc') { |x| puts x[0] } # => "A", блок задается прямо в методе
+```
+* Опциональная передача блока в функцию
+```ruby
+def foo(str, &block)
+  if block_given?
+    yield(str)
+  else
+    puts str
+  end
+end
+
+foo('abc') { |x| puts x[0] } # => "a"
+foo('abc') # => "abc"
+```

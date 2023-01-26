@@ -11,6 +11,8 @@
 * [Инстанс-переменные уровня класса](https://www.codegram.com/blog/understanding-class-instance-variables-in-ruby/)
 * [Ruby exceptions](https://www.honeybadger.io/blog/a-beginner-s-guide-to-exceptions-in-ruby/)
 * [Regular expressions](https://www.rubyguides.com/2015/06/ruby-regex/)
+* [Block Basics](https://online.pragmaticstudio.com/tour/courses/ruby-blocks/steps/4)
+* [Ruby blocks](https://www.rubyguides.com/2016/02/ruby-procs-and-lambdas/)
 ## Ruby - подборки статей
 * [Honeybadger](https://www.honeybadger.io/blog/tags/ruby/)
 * [RubyGuides](https://www.rubyguides.com/ruby-post-index/)

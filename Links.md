@@ -1,5 +1,6 @@
 ## Basics
 * [Rubular - regexps](https://rubular.com)
+* [Ruby Style Guide](https://github.com/rubocop/ruby-style-guide)
 ## Computer Science
 * [Backend interview](https://backendinterview.ru/test.html)
 ## Ruby - статьи

@@ -246,7 +246,7 @@ end
 5.times { |i| puts i }
 # |i| - аргументы блока
 ```
-* Proc
+### Proc
 ```ruby
 a = Proc.new { |x| x = x*10; puts x }
 ```
@@ -258,12 +258,14 @@ c = lambda { |x| x = x*10; puts x } # ->(x) { puts x } так тоже можн�
 ```
 Все три примера выше создадут объект типа Proc<br/>
 
-* Выполнить блок:
+### Выполнить блок:
 ```ruby
 c.call(100)
 ```
 
-* Отличие proc от lambda: в lambda проверяется количество переданных объектов и количество принимаемых объектов. В случае несовпадения будет ошибка. proc просто игнорирует лишние аргументы.
+### Отличие proc от lambda: 
+
+в lambda проверяется количество переданных объектов и количество принимаемых объектов. В случае несовпадения будет ошибка. proc просто игнорирует лишние аргументы.
 ```ruby
 a.call(1, 2, 3, 4) # => 10
 b.call(1, 2, 3, 4) # => 10
@@ -287,7 +289,7 @@ end
 m(p) # => "x from method = "Goodbye"; "Hello"
 ```
 
-* Функции с блоком
+### Функции с блоком
 
 ```ruby
 def foo
@@ -310,7 +312,7 @@ end
 caps('abc') { |str| puts str[0] } # => "A"
 ```
 
-* Передача блока как именованного аргумента
+### Передача блока как именованного аргумента
 
 ```ruby
 def caps(str, block)
@@ -330,7 +332,7 @@ end
 
 caps('abc') { |x| puts x[0] } # => "A", блок задается прямо в методе
 ```
-* Опциональная передача блока в функцию
+### Опциональная передача блока в функцию
 ```ruby
 def foo(str, &block)
   if block_given?
@@ -342,4 +344,239 @@ end
 
 foo('abc') { |x| puts x[0] } # => "a"
 foo('abc') # => "abc"
+```
+
+## Метапрограммирование
+### eval - выполняет код из строки, приватный метод
+
+простой вариант irb:
+```ruby
+line_num = 0
+loop do
+  print "#{line_num += 1}?: "
+  line = gets.chomp
+  break if line == 'exit'
+  puts eval(line)
+end
+```
+### instance_eval
+
+```ruby
+class Foo
+  def initialize
+    @bar = 'instance var'
+  end
+  
+  private
+
+  def private_method
+    puts 'I`m private!'
+  end
+end
+
+foo = Foo.new
+foo.@bar                            # => SyntaxError
+foo.private_method                  # => NoMethodError
+foo.instance_eval('@bar')           # => instance var
+foo.instance_eval('private_method') #=> I`m private!
+
+foo.instance_eval do
+  def m
+    puts 'public method'
+    puts "instance var: #{@bar}"
+    private_method
+  end
+end
+
+foo.m  # => public method
+       #    instance var: instance var
+       #    I`m private!
+```
+
+### module_eval, class_eval
+
+Нужны для расширения модуля и класса (это один и тот же метод, элиасы)
+
+```ruby
+module X
+end
+
+class Y
+  include X
+  @@y = 12
+end
+
+Y.class_eval do
+  def m
+    puts 'hello'
+  end
+end
+
+Y.m # => NoMethodError
+y = Y.new
+y.m # => hello
+
+Y.class_eval do
+  def self.n
+    puts 'class method'
+  end
+end
+
+Y.n # => class method
+
+X.module_eval do 
+  def module_method
+    puts 'module method'
+  end
+end
+
+y.module_method # => module method
+
+class Y
+  class_eval do
+    def new_method
+      puts 'I`m new!'
+    end
+  end
+end
+# как только в класс добавляется новый метод, он появляется у всех инстансов
+y.new_method # => I`m new!
+```
+### работа с переменными
+
+```ruby
+Y.class_variables               # => [:@@y] выводит массив имен всех переменных класса
+Y.class_variable_get(:@@y)      # => 12 получили значение переменной класса
+Y.class_variable_set(:@@y, 77)  # => 77 изменили значение переменной класса
+Y.class_variable_set(:@@z, 33)  # => 33 задали новую переменную класса
+Y.class_variables               # => [:@@y, :@@z]
+
+y = Y.new
+y.instance_variable_get(:@x)    # => nil
+y.instance_variable_set(:@x, 18)# => 18
+y.instance_variables            # => [:@x]
+
+y2 = Y.new
+y.instance_variable_get(:@x)    # => nil 
+```
+
+### Динамическое добавление методов 
+
+define_method - приватный метод класса
+
+```ruby
+class Y
+  define_method(:my_method, a) do
+    puts "a = #{a}"
+  end
+end
+y = Y.new
+y.my_method(3)  # => a = 3
+```
+
+```ruby
+Y.cons_get :MY    # => NameError доступ к константам
+Y.cons_set :MY, 5 # => 5
+
+class String
+  remove_method :reverse # удаление методов
+end
+```
+
+Добавление аксессоров для одной переменной
+
+```ruby
+module MyAttrAccessor
+  def my_attr_accessor(name)
+    var_name = "@#{name}".to_sym
+    define_method(name) do
+      instance_variable_get(var_name) # метод-геттер
+    end
+    define_method("#{name}=".to_sym) do |value|
+      instance_variable_set(var_name, value) # метод-cеттер
+    end
+  end
+end
+
+class Test
+  extend MyAttrAccessor
+  my_attr_accessor :my_attr
+end
+
+t = Test.new
+t.my_attr            # => nil
+t.my_attr = 5        # => 5
+t.instance_variables # => [:@my_attr]
+```
+
+Для произвольного кол-ва переменных
+```ruby
+module MyAttrAccessor
+  def my_attr_accessor(*names)
+    names.each do |name|
+      var_name = "@#{name}".to_sym
+      define_method(name) do
+        instance_variable_get(var_name)
+      end
+      define_method("#{name}=".to_sym) do |value|
+        instance_variable_set(var_name, value)
+      end
+    end
+  end
+end
+
+class Test
+  extend MyAttrAccessor 
+  my_attr_accessor :a, :b, :c
+end
+
+t = Test.new
+t.a = 1
+t.b = 2
+t.c = 3
+t.instance_variables # => [:@a, :@b, :@c]
+```
+### Send - вызов методов (передача сообщения). Работает даже с приватными методами
+```ruby
+puts 'Enter string'
+str = gets.chomp
+puts 'Enter method'
+method = gets.chomp.to_sym
+puts str.send(method)
+```
+### method_missing
+
+Если метод не определен, ошибка выбрасывается не сразу. Сначала идет проверка, определен ли method_missing (т.е. задано ли поведение при отсутствии метода)
+
+```ruby
+class X
+  def m
+    puts 'hello'
+  end
+
+  def method_missing(name, *args)
+    puts "Called method #{name} with args #{args}"
+  end
+end
+
+x = X.new
+x.m                 # => hello
+x.abc               # => Called method abc with args []
+x.new_method(1,2,3) # => Called method new_method with args [1, 2, 3]
+```
+* method_missing - выполняется медленно, поэтому часто внутри используется динамическое создание метода
+
+```ruby
+class X
+  def method_missing(name, *args)
+    self.class.send(:method_missing, name.to_sym, lambda { |*args| puts args.inspect }) 
+    # method_missing вызывается через send, т.к. является приватным методом класса
+    # lambda т.к. нужно пробросить аргументы в send
+  end
+end
+
+x = X.new
+x.m                 # => hello
+x.abc               # => Called method abc with args []
+x.new_method(1,2,3) # => Called method new_method with args [1, 2, 3]
 ```

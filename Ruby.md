@@ -576,7 +576,5 @@ class X
 end
 
 x = X.new
-x.m                 # => hello
-x.abc               # => Called method abc with args []
-x.new_method(1,2,3) # => Called method new_method with args [1, 2, 3]
+x.new_method(1,2,3) # => [1, 2, 3]
 ```

@@ -14,6 +14,9 @@
 * [Regular expressions](https://www.rubyguides.com/2015/06/ruby-regex/)
 * [Block Basics](https://online.pragmaticstudio.com/tour/courses/ruby-blocks/steps/4)
 * [Ruby blocks](https://www.rubyguides.com/2016/02/ruby-procs-and-lambdas/)
+* [Метапрограммирование](https://habr.com/ru/post/49951/)
+* [Method_missing](http://wlowry88.github.io/blog/2014/08/06/a-taste-of-metaprogramming-method-missing/)
+* [Мини-курс по метапрограммированию](https://rubymonk.com/learning/books/2-metaprogramming-ruby)
 ## Ruby - подборки статей
 * [Honeybadger](https://www.honeybadger.io/blog/tags/ruby/)
 * [RubyGuides](https://www.rubyguides.com/ruby-post-index/)
